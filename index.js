@@ -24,15 +24,24 @@ export default {
         )
       }
 
-      const prompt =`You are a professional translator. Translate the following text into ${language}. 
-         Return ONLY the translated text, nothing else. No explanations, no notes.
+      const languageNames = {
+        english: 'English',
+        french: 'French',
+        spanish: 'Spanish',
+        japanese: 'Japanese',
+        persian: 'Persian (Farsi)',
+      }
 
-          Text to translate: ${text}`
+      const targetLanguage = languageNames[language] || language
+
+      const prompt =` You are a professional translator. Detect the language of the following text automatically, then translate it into ${targetLanguage}.
+        Return ONLY the translated text, nothing else. No explanations, no notes, no language labels.
+         Text to translate: ${text}`
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Authorization':`Bearer ${env.OPENROUTER_API_KEY}`,
+          'Authorization': `Bearer ${env.OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://pollyglot.pages.dev',
           'X-Title': 'PollyGlot Translation App',
@@ -60,7 +69,7 @@ export default {
         JSON.stringify({ translation }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
-    } catch (error) {
+    }  catch (error) {
       return new Response(
         JSON.stringify({ error: 'Translation service error', details: error.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
